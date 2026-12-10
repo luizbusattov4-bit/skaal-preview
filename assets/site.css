@@ -142,10 +142,10 @@ h1,h2,h3,.dsp{font-family:var(--display);font-stretch:75%;font-weight:900;letter
 /* 5. prateleira */
 .lineup{padding-bottom:20px}
 .shelf{display:grid;grid-template-columns:repeat(4,1fr);align-items:end;gap:4px;border-bottom:2px solid var(--ink);padding:0 2%}
-.shelf button{border:0;background:none;cursor:pointer;padding:0;display:grid;justify-items:center;position:relative}
+.shelf a{display:grid;justify-items:center;position:relative}
 .shelf img{height:clamp(120px,24vw,330px);width:auto;transition:transform .5s var(--spring);transform-origin:50% 100%;filter:drop-shadow(0 14px 14px rgba(11,59,60,.25))}
-.shelf button:hover img,.shelf button:focus-visible img{transform:translateY(-14px) rotate(-3deg) scale(1.04)}
-.shelf button:nth-child(even):hover img{transform:translateY(-14px) rotate(3deg) scale(1.04)}
+.shelf a:hover img,.shelf a:focus-visible img{transform:translateY(-14px) rotate(-3deg) scale(1.04)}
+.shelf a:nth-child(even):hover img{transform:translateY(-14px) rotate(3deg) scale(1.04)}
 .shelf__names{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:12px 2% 0;text-align:center;font-family:var(--label);font-size:clamp(13px,1.5vw,18px);letter-spacing:.08em}
 .shelf__names small{display:block;font-family:var(--body);font-size:12.5px;letter-spacing:0;color:var(--muted);font-weight:600}
 .lineup__foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:14px;font-weight:500;margin-top:20px}
@@ -522,3 +522,8 @@ body::after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;opa
 .scene .film__v{opacity:1;transform:none;transition:none;will-change:auto}
 .scene::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(11,40,40,.72),rgba(11,40,40,0) 52%);pointer-events:none}
 .scene .film__cap{transition:none}
+
+/* página de perguntas */
+.shelf__names a{color:inherit;text-decoration:none}
+.qhead{padding-top:clamp(110px,14vw,170px);padding-bottom:0}
+.qhead h1{font-family:var(--display);font-size:clamp(40px,7vw,88px);line-height:.95;letter-spacing:-.01em}
