@@ -483,8 +483,6 @@ body::after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;opa
 @media (min-width:700px){.reel__frame{aspect-ratio:16/9;border-radius:50% 50% 40px 40px/60% 60% 40px 40px}.reel{margin-top:80px}}
 @media (min-width:1000px){.hero__pin{padding-top:124px}.hero--film{--ry:100%}.film{left:calc((1 - var(--e,0)) * 4vw);right:calc((1 - var(--e,0)) * 4vw)}}
 @media (prefers-reduced-motion:reduce){
-  .hero--film{height:auto}.hero__pin{position:relative;height:auto;padding-bottom:0}
-  .film{position:relative;inset:auto;left:auto;right:auto;top:auto;width:93vw;height:56vw;margin:30px auto 0}
   *,*::before,*::after{animation:none!important;transition:none!important}
   .rv{opacity:1;transform:none}
   html{scroll-behavior:auto}
@@ -498,7 +496,7 @@ body::after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;opa
   .room{flex:none;width:auto;scroll-snap-align:none}
   .rail{display:none}
 }
-@media (max-width:999px) and (prefers-reduced-motion:no-preference){
+@media (max-width:999px){
   .hero--film{height:calc(100svh + 230svh)}
   .film{left:0;right:0;top:0;bottom:0;border-radius:0;will-change:clip-path;
     clip-path:inset(calc((1 - var(--e,0)) * var(--t0,56svh)) calc((1 - var(--e,0)) * 3.5vw) 0 calc((1 - var(--e,0)) * 3.5vw) round calc((1 - var(--e,0)) * 46vw) calc((1 - var(--e,0)) * 46vw) 0 0/calc((1 - var(--e,0)) * 17svh) calc((1 - var(--e,0)) * 17svh) 0 0)}
@@ -515,3 +513,4 @@ body::after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;opa
   .rail{display:none}
 }
 @media (min-width:700px) and (max-width:999px){.rooms{grid-template-columns:1fr 1fr}}
+.dbg{position:fixed;left:8px;right:8px;bottom:8px;z-index:999;background:rgba(0,0,0,.82);color:#7CFC9A;font:12px/1.35 ui-monospace,Menlo,monospace;padding:8px 10px;border-radius:10px;pointer-events:none;white-space:pre-wrap}
