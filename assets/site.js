@@ -51,17 +51,17 @@
   var filmHero = $('.hero--film'), pin = $('.hero__pin'), film = $('.film');
   var vids = $$('.film__v'), caps = $$('.film__cap'), dots = $$('.film__dots i');
   var small = window.matchMedia('(max-width:699px)');
-  var scene = -1, capsOn = null;
+  var scene = -1, capsOn = null, lastE = '';
   function load(v) {
     if (!v || v.getAttribute('src')) return;
-    v.src = v.getAttribute('data-src') + (small.matches ? '-m' : '') + '.mp4?v=r7';
+    v.src = v.getAttribute('data-src') + (small.matches ? '-m' : '') + '.mp4?v=r9';
   }
   function setScene(i, showCaps) {
     if (i !== scene) {
       scene = i;
       vids.forEach(function (v, j) {
         v.classList.toggle('on', j === i);
-        if (j === i) { load(v); try { if (v.readyState) v.currentTime = 0; } catch (e) {} var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+        if (j === i) { load(v); try { if (v.readyState && v.currentTime > .4) v.currentTime = 0; } catch (e) {} var p = v.play(); if (p && p.catch) p.catch(function () {}); }
         else if (!v.paused) v.pause();
       });
       load(vids[i + 1]);
@@ -76,30 +76,6 @@
     if (row) pin.style.setProperty('--t0', (row.offsetTop + row.offsetHeight + (wide.matches ? 40 : 28)) + 'px');
   }
   if (film) { measureFilm(); window.addEventListener('resize', measureFilm); setScene(0, false); }
-  /* celular e tablet: nada preso à rolagem. As cenas trocam sozinhas quando o vídeo acaba, por toque nos traços ou arrastando de lado. */
-  var auto = false;
-  function nextScene(d) { var n = vids.length; setScene((scene + d + n) % n, true); }
-  function autoMode() {
-    auto = !!film && !wide.matches && !calm;
-    vids.forEach(function (v) { v.loop = !auto; });
-    if (auto) { pin.style.setProperty('--e', '0'); setScene(scene < 0 ? 0 : scene, true); }
-  }
-  if (film) {
-    vids.forEach(function (v) { v.addEventListener('ended', function () { if (auto && v.classList.contains('on')) nextScene(1); }); });
-    dots.forEach(function (d, j) { d.addEventListener('click', function () { if (auto) setScene(j, true); }); });
-    var tx = 0, ty = 0;
-    film.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
-    film.addEventListener('touchend', function (e) {
-      var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
-      if (auto && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) nextScene(dx < 0 ? 1 : -1);
-    }, { passive: true });
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
-      var v = vids[scene]; if (!auto || !v) return;
-      if (es[0].isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause();
-    }, { threshold: .15 }).observe(film);
-    if (wide.addEventListener) wide.addEventListener('change', autoMode);
-    autoMode();
-  }
   /* filme da página de produto: toca só quando aparece */
   var reel = $('.reel__frame'), reelV = reel && $('video', reel);
   if (reelV && 'IntersectionObserver' in window) {
@@ -165,10 +141,10 @@
       ticking = false;
       var y = window.scrollY, vh = window.innerHeight;
       if (chrome) chrome.classList.toggle('is-scrolled', y > 40);
-      if (film && !calm && !auto) {
+      if (film && !calm) {
         var fr = filmHero.getBoundingClientRect(), P = clamp(-fr.top / (fr.height - vh), 0, 1);
         var e0 = clamp(P / .2, 0, 1), e = e0 * e0 * (3 - 2 * e0);
-        pin.style.setProperty('--e', e.toFixed(3));
+        var es = e.toFixed(3); if (es !== lastE) { lastE = es; pin.style.setProperty('--e', es); }
         var n = vids.length, idx = P < .2 ? 0 : Math.min(n - 1, Math.floor((P - .2) / .8 * n));
         setScene(idx, e > .9);
       }
@@ -195,7 +171,15 @@
           var box = roomsBox.getBoundingClientRect();
           rail.classList.toggle('on', box.top < vh * .35 && box.bottom > vh * .9);
         } else {
-          rooms.forEach(function (r) { r.style.removeProperty('--wipe'); r.style.removeProperty('--out'); });
+          /* celular: os cartões ficam no fluxo normal e só respondem à rolagem (crescem, o frasco avança, o nome desliza) */
+          rooms.forEach(function (r) {
+            var b = r.getBoundingClientRect();
+            if (b.bottom < -80 || b.top > vh + 80) return;
+            var c = clamp((b.top + b.height / 2 - vh / 2) / vh, -1, 1);
+            r.style.setProperty('--sy', c.toFixed(3));
+            r.style.setProperty('--sz', (1 - Math.abs(c)).toFixed(3));
+            r.style.setProperty('--sp', clamp((vh - b.top) / (vh * .7), 0, 1).toFixed(3));
+          });
         }
       }
       if (rsteps.length) {

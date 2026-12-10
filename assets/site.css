@@ -490,22 +490,28 @@ body::after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;opa
   html{scroll-behavior:auto}
 }
 
-/* ===== celular e tablet: rolagem 100% livre. Nada fixo, nada que prenda o dedo. ===== */
+/* ===== celular e tablet: a abertura continua guiada pela rolagem, mas só com transform e clip-path (sem recalcular layout a cada quadro),
+   sem a camada de grão em blend e sem desfoque de fundo, que é o que pesava a rolagem. Os cartões de produto ficam no fluxo e reagem à rolagem. ===== */
 @media (max-width:999px){
-  .hero--film{height:auto;padding-bottom:26px}
-  .hero__pin{position:relative;height:auto;overflow:visible;padding-bottom:0}
-  .hero--film .hero__head,.hero--film .hero__row{opacity:1;transform:none}
-  .film{position:relative;left:auto;right:auto;top:auto;bottom:auto;margin:26px var(--gut) 0;aspect-ratio:4/5;max-height:82svh;border-radius:44% 44% 30px 30px/20% 20% 30px 30px;touch-action:pan-y}
-  .film__v{transform:none}
-  .film::after{opacity:1}
-  .film__cap{bottom:40px;left:20px;right:20px}
-  .film__cap h2{font-size:clamp(38px,11vw,64px)}
-  .film__dots{opacity:1;right:auto;left:50%;translate:-50% 0;bottom:10px;display:flex;gap:6px;padding:8px}
-  .film__dots i{width:22px;height:4px;cursor:pointer}
-  .film__dots i.on{width:40px;height:4px}
-  .film__hint{display:none}
-  .rooms{display:grid;gap:14px;overflow:visible;scroll-snap-type:none;padding:6px var(--gut) 10px}
+  body::after{display:none}
+  .rooms{display:grid;gap:16px;overflow:visible;scroll-snap-type:none;padding:6px var(--gut) 10px}
   .room{flex:none;width:auto;scroll-snap-align:none}
   .rail{display:none}
 }
-@media (min-width:700px) and (max-width:999px){.film{aspect-ratio:16/10}.rooms{grid-template-columns:1fr 1fr}}
+@media (max-width:999px) and (prefers-reduced-motion:no-preference){
+  .hero--film{height:calc(100svh + 230svh)}
+  .film{left:0;right:0;top:0;bottom:0;border-radius:0;will-change:clip-path;
+    clip-path:inset(calc((1 - var(--e,0)) * var(--t0,56svh)) calc((1 - var(--e,0)) * 3.5vw) 0 calc((1 - var(--e,0)) * 3.5vw) round calc((1 - var(--e,0)) * 46vw) calc((1 - var(--e,0)) * 46vw) 0 0/calc((1 - var(--e,0)) * 17svh) calc((1 - var(--e,0)) * 17svh) 0 0)}
+  .film__v{will-change:transform,opacity;transform:translateY(calc((1 - var(--e,0)) * var(--t0,56svh) * .42)) scale(calc(1.1 - var(--e,0) * .1));transition:opacity .5s var(--ease)}
+  .film__cap .room__index,.film__hint{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(11,59,60,.55)}
+  .film__cap h2{font-size:clamp(40px,12vw,72px)}
+  .rooms{display:grid;gap:16px;overflow:visible;scroll-snap-type:none;padding:6px var(--gut) 10px}
+  .room{flex:none;width:auto;scroll-snap-align:none;transform:scale(calc(.9 + var(--sp,1) * .1));transform-origin:50% 100%;will-change:transform}
+  .room__mast{transform:translateX(calc(var(--sy,0) * -14%))}
+  .room__can{transform:translateY(calc(var(--sy,0) * -28px)) scale(calc(.88 + var(--sz,1) * .2));transform-origin:50% 100%}
+  .room__dome .tex{animation:none;transform:scale(calc(1.02 + var(--sz,1) * .16))}
+  .room__side .callout:first-child{transform:rotate(calc(-8deg + var(--sy,0) * -14deg))}
+  .room__side .callout:last-child{transform:rotate(calc(8deg + var(--sy,0) * 14deg))}
+  .rail{display:none}
+}
+@media (min-width:700px) and (max-width:999px){.rooms{grid-template-columns:1fr 1fr}}
