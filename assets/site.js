@@ -58,7 +58,7 @@
   function load(v) {
     if (!v || v.getAttribute('src')) return;
     var m = v.getAttribute('data-src-m'), d = v.getAttribute('data-src');
-    v.src = m ? (small.matches ? m : d) : d + (small.matches ? '-m' : '') + '.mp4?v=r12';
+    v.src = m ? (small.matches ? m : d) : d + (small.matches ? '-m' : '') + '.mp4?v=r14';
   }
   function setScene(i, showCaps) {
     if (i !== scene) {
@@ -165,7 +165,7 @@
   var dbg = null;
   function dbgPaint() {
     var v = vids[scene], cs = window.CSS && CSS.supports ? CSS.supports : function () { return '?'; };
-    dbg.textContent = 'r12 · ' + window.innerWidth + 'x' + window.innerHeight + ' · dpr ' + window.devicePixelRatio +
+    dbg.textContent = 'r14 · ' + window.innerWidth + 'x' + window.innerHeight + ' · dpr ' + window.devicePixelRatio +
       '\nreduz animacao: ' + calm + ' · svh: ' + cs('height', '1svh') + ' · clip: ' + cs('clip-path', 'inset(1px round 2px)') +
       '\ncena ' + scene + ' · e ' + lastE + ' · pin ' + (pin ? getComputedStyle(pin).position + ' ' + pin.offsetHeight : '-') + ' · hero ' + (filmHero ? filmHero.offsetHeight : '-') +
       '\nvideo ' + (v ? v.readyState + (v.paused ? ' parado' : ' tocando') + ' ' + v.videoWidth + 'x' + v.videoHeight : '-') + ' · y ' + Math.round(window.scrollY);
