@@ -2,6 +2,9 @@
 (function () {
   'use strict';
   var D = window.SKAAL || { products: [], root: '', shop: 'https://beskaal.com' };
+  /* no tema Shopify os arquivos ficam todos numa pasta só: D.asset é o molde do endereço e D.home o link da home */
+  function img(f) { return D.asset ? D.asset.replace('__F__', f) : D.root + 'assets/img/' + f; }
+  var HOME = D.home || D.root + 'index.html';
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -54,7 +57,8 @@
   var scene = -1, capsOn = null, lastE = '';
   function load(v) {
     if (!v || v.getAttribute('src')) return;
-    v.src = v.getAttribute('data-src') + (small.matches ? '-m' : '') + '.mp4?v=r11';
+    var m = v.getAttribute('data-src-m'), d = v.getAttribute('data-src');
+    v.src = m ? (small.matches ? m : d) : d + (small.matches ? '-m' : '') + '.mp4?v=r12';
   }
   function setScene(i, showCaps) {
     if (i !== scene) {
@@ -161,7 +165,7 @@
   var dbg = null;
   function dbgPaint() {
     var v = vids[scene], cs = window.CSS && CSS.supports ? CSS.supports : function () { return '?'; };
-    dbg.textContent = 'r11 · ' + window.innerWidth + 'x' + window.innerHeight + ' · dpr ' + window.devicePixelRatio +
+    dbg.textContent = 'r12 · ' + window.innerWidth + 'x' + window.innerHeight + ' · dpr ' + window.devicePixelRatio +
       '\nreduz animacao: ' + calm + ' · svh: ' + cs('height', '1svh') + ' · clip: ' + cs('clip-path', 'inset(1px round 2px)') +
       '\ncena ' + scene + ' · e ' + lastE + ' · pin ' + (pin ? getComputedStyle(pin).position + ' ' + pin.offsetHeight : '-') + ' · hero ' + (filmHero ? filmHero.offsetHeight : '-') +
       '\nvideo ' + (v ? v.readyState + (v.paused ? ' parado' : ' tocando') + ' ' + v.videoWidth + 'x' + v.videoHeight : '-') + ' · y ' + Math.round(window.scrollY);
@@ -272,7 +276,7 @@
     }
     if (stageImg && !quiet) {
       stageImg.classList.remove('swap');
-      stageImg.src = D.root + 'assets/img/' + p.img + '-' + k.n + '.webp';
+      stageImg.src = img(p.img + '-' + k.n + '.webp');
       void stageImg.offsetWidth; stageImg.classList.add('swap');
     }
   }
@@ -306,12 +310,12 @@
     ids.forEach(function (id) {
       var v = V[id], q = cart[id];
       total += v.k.price * q; cmp += Math.max(v.k.cmp, v.k.price) * q; count += q;
-      html += '<div class="line ' + v.p.theme + '"><div class="line__img"><img src="' + D.root + 'assets/img/' + v.p.img + '-' + v.k.n + '-s.webp" alt=""></div>' +
+      html += '<div class="line ' + v.p.theme + '"><div class="line__img"><img src="' + img(v.p.img + '-' + v.k.n + '-s.webp') + '" alt=""></div>' +
         '<div><h3>' + v.p.name + '</h3><small>' + v.k.n + (v.k.n > 1 ? ' bottles' : ' bottle') + ' · ' + money(Math.round(v.k.price / v.k.n)) + ' each</small></div>' +
         '<div class="line__r"><b>' + money(v.k.price * q) + '</b><span class="qty"><button data-q="-1" data-id="' + id + '" aria-label="Remove one">−</button><span>' + q + '</span><button data-q="1" data-id="' + id + '" aria-label="Add one">+</button></span></div></div>';
     });
     if (!ids.length) {
-      html = '<div class="empty"><img src="' + D.root + 'assets/img/ad-solo-s.webp" alt=""><p>Your cart is empty.<br>Pick a bottle to start.</p><a class="btn btn--ink btn--sm" href="' + D.root + 'index.html#products" data-close>See the products</a></div>';
+      html = '<div class="empty"><img src="' + img('ad-solo-s.webp') + '" alt=""><p>Your cart is empty.<br>Pick a bottle to start.</p><a class="btn btn--ink btn--sm" href="' + HOME + '#products" data-close>See the products</a></div>';
     }
     body.innerHTML = html;
     footBox.hidden = !ids.length;
