@@ -514,3 +514,11 @@ body::after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;opa
 }
 @media (min-width:700px) and (max-width:999px){.rooms{grid-template-columns:1fr 1fr}}
 .dbg{position:fixed;left:8px;right:8px;bottom:8px;z-index:999;background:rgba(0,0,0,.82);color:#7CFC9A;font:12px/1.35 ui-monospace,Menlo,monospace;padding:8px 10px;border-radius:10px;pointer-events:none;white-space:pre-wrap}
+/* celular: cenas dos produtos soltas, em tela cheia, no fluxo normal da página */
+.free .hero--film{height:calc(100svh + 75svh)}
+.free .film__dots{display:none}
+.scenes{background:var(--bronze-deep)}
+.scene{position:relative;height:100svh;overflow:hidden}
+.scene .film__v{opacity:1;transform:none;transition:none;will-change:auto}
+.scene::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(11,40,40,.72),rgba(11,40,40,0) 52%);pointer-events:none}
+.scene .film__cap{transition:none}

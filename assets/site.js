@@ -54,7 +54,7 @@
   var scene = -1, capsOn = null, lastE = '';
   function load(v) {
     if (!v || v.getAttribute('src')) return;
-    v.src = v.getAttribute('data-src') + (small.matches ? '-m' : '') + '.mp4?v=r10';
+    v.src = v.getAttribute('data-src') + (small.matches ? '-m' : '') + '.mp4?v=r11';
   }
   function setScene(i, showCaps) {
     if (i !== scene) {
@@ -74,6 +74,30 @@
   function measureFilm() {
     var row = $('.hero__row', pin);
     if (row) pin.style.setProperty('--t0', (row.offsetTop + row.offsetHeight + (wide.matches ? 40 : 28)) + 'px');
+  }
+  /* celular e tablet: só a primeira cena fica presa (a cúpula abrindo). As outras viram blocos normais da página,
+     um embaixo do outro, e rolam com o dedo: dá para parar no meio e voltar. */
+  var free = !!film && !wide.matches;
+  if (free) {
+    var box = document.createElement('div'); box.className = 'scenes';
+    vids.slice(1).forEach(function (v, k) {
+      var sc = document.createElement('section'); sc.className = 'scene';
+      v.loop = true; sc.appendChild(v);
+      var c = caps[k + 1]; if (c) { c.classList.add('on'); sc.appendChild(c); }
+      box.appendChild(sc);
+    });
+    filmHero.parentNode.insertBefore(box, filmHero.nextSibling);
+    document.documentElement.classList.add('free');
+    vids = vids.slice(0, 1); caps = caps.slice(0, 1); dots = [];
+    if ('IntersectionObserver' in window) {
+      var near = new IntersectionObserver(function (es) {
+        es.forEach(function (en) {
+          var v = $('video', en.target); if (!v) return;
+          if (en.isIntersecting) { load(v); var p = v.play(); if (p && p.catch) p.catch(function () {}); } else if (!v.paused) v.pause();
+        });
+      }, { rootMargin: '60% 0px 60% 0px' });
+      $$('.scene', box).forEach(function (sc) { near.observe(sc); });
+    } else $$('.scene video', box).forEach(function (v) { load(v); v.play(); });
   }
   if (film) { measureFilm(); window.addEventListener('resize', measureFilm); setScene(0, false); }
   /* filme da página de produto: toca só quando aparece */
@@ -137,7 +161,7 @@
   var dbg = null;
   function dbgPaint() {
     var v = vids[scene], cs = window.CSS && CSS.supports ? CSS.supports : function () { return '?'; };
-    dbg.textContent = 'r10 · ' + window.innerWidth + 'x' + window.innerHeight + ' · dpr ' + window.devicePixelRatio +
+    dbg.textContent = 'r11 · ' + window.innerWidth + 'x' + window.innerHeight + ' · dpr ' + window.devicePixelRatio +
       '\nreduz animacao: ' + calm + ' · svh: ' + cs('height', '1svh') + ' · clip: ' + cs('clip-path', 'inset(1px round 2px)') +
       '\ncena ' + scene + ' · e ' + lastE + ' · pin ' + (pin ? getComputedStyle(pin).position + ' ' + pin.offsetHeight : '-') + ' · hero ' + (filmHero ? filmHero.offsetHeight : '-') +
       '\nvideo ' + (v ? v.readyState + (v.paused ? ' parado' : ' tocando') + ' ' + v.videoWidth + 'x' + v.videoHeight : '-') + ' · y ' + Math.round(window.scrollY);
@@ -155,9 +179,9 @@
       if (dbg) dbgPaint();
       if (film) {
         var fr = filmHero.getBoundingClientRect(), P = clamp(-fr.top / (fr.height - vh), 0, 1);
-        var e0 = clamp(P / .2, 0, 1), e = e0 * e0 * (3 - 2 * e0);
+        var e0 = clamp(P / (free ? .8 : .2), 0, 1), e = e0 * e0 * (3 - 2 * e0);
         var es = e.toFixed(3); if (es !== lastE) { lastE = es; pin.style.setProperty('--e', es); }
-        var n = vids.length, idx = P < .2 ? 0 : Math.min(n - 1, Math.floor((P - .2) / .8 * n));
+        var n = vids.length, idx = (free || P < .2) ? 0 : Math.min(n - 1, Math.floor((P - .2) / .8 * n));
         setScene(idx, e > .9);
       }
       if (reel) {
