@@ -54,7 +54,7 @@
   var scene = -1, capsOn = null;
   function load(v) {
     if (!v || v.getAttribute('src')) return;
-    v.src = v.getAttribute('data-src') + (small.matches ? '-m' : '') + '.mp4?v=r6';
+    v.src = v.getAttribute('data-src') + (small.matches ? '-m' : '') + '.mp4?v=r7';
   }
   function setScene(i, showCaps) {
     if (i !== scene) {
@@ -76,6 +76,30 @@
     if (row) pin.style.setProperty('--t0', (row.offsetTop + row.offsetHeight + (wide.matches ? 40 : 28)) + 'px');
   }
   if (film) { measureFilm(); window.addEventListener('resize', measureFilm); setScene(0, false); }
+  /* celular e tablet: nada preso à rolagem. As cenas trocam sozinhas quando o vídeo acaba, por toque nos traços ou arrastando de lado. */
+  var auto = false;
+  function nextScene(d) { var n = vids.length; setScene((scene + d + n) % n, true); }
+  function autoMode() {
+    auto = !!film && !wide.matches && !calm;
+    vids.forEach(function (v) { v.loop = !auto; });
+    if (auto) { pin.style.setProperty('--e', '0'); setScene(scene < 0 ? 0 : scene, true); }
+  }
+  if (film) {
+    vids.forEach(function (v) { v.addEventListener('ended', function () { if (auto && v.classList.contains('on')) nextScene(1); }); });
+    dots.forEach(function (d, j) { d.addEventListener('click', function () { if (auto) setScene(j, true); }); });
+    var tx = 0, ty = 0;
+    film.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+    film.addEventListener('touchend', function (e) {
+      var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+      if (auto && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) nextScene(dx < 0 ? 1 : -1);
+    }, { passive: true });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
+      var v = vids[scene]; if (!auto || !v) return;
+      if (es[0].isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause();
+    }, { threshold: .15 }).observe(film);
+    if (wide.addEventListener) wide.addEventListener('change', autoMode);
+    autoMode();
+  }
   /* filme da página de produto: toca só quando aparece */
   var reel = $('.reel__frame'), reelV = reel && $('video', reel);
   if (reelV && 'IntersectionObserver' in window) {
@@ -141,7 +165,7 @@
       ticking = false;
       var y = window.scrollY, vh = window.innerHeight;
       if (chrome) chrome.classList.toggle('is-scrolled', y > 40);
-      if (film && !calm) {
+      if (film && !calm && !auto) {
         var fr = filmHero.getBoundingClientRect(), P = clamp(-fr.top / (fr.height - vh), 0, 1);
         var e0 = clamp(P / .2, 0, 1), e = e0 * e0 * (3 - 2 * e0);
         pin.style.setProperty('--e', e.toFixed(3));
